@@ -21,7 +21,11 @@ select
     cast(population as bigint)                             as population,
     ppp_factor,
     exchange_rate,
-    round(try_divide(ppp_factor, exchange_rate), 4)        as price_level_ratio,
+    -- Published only when plausible: an official rate that no longer tracks prices (e.g. Lebanon after 2019)
+    -- gives a meaningless ratio. The raw value stays available and is flagged by a warning test.
+    case when try_divide(ppp_factor, exchange_rate) between 0.1 and 3
+         then round(try_divide(ppp_factor, exchange_rate), 4) end      as price_level_ratio,
+    round(try_divide(ppp_factor, exchange_rate), 4)        as price_level_ratio_raw,
     round(try_divide(arrivals, population), 4)             as arrivals_per_resident,
     round(try_divide(receipts_usd, arrivals), 2)           as receipts_per_arrival_usd,
     year in (2020, 2021)                                   as is_pandemic_year

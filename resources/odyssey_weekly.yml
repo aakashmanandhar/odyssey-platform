@@ -13,35 +13,64 @@ resources:
             environment_version: "2"
             dependencies: ["dbt-databricks~=1.10"]
       tasks:
+        # Load the country list first, so a change to config/pilot_countries.yml takes effect in this same run.
+        - task_key: seed_config
+          environment_key: dbt
+          dbt_task:
+            project_directory: ../transform
+            catalog: ${var.catalog}
+            schema: silver
+            warehouse_id: ${var.warehouse_id}
+            commands:
+              - "dbt seed --select pilot_countries source_registry"
         - task_key: ingest_reference
+          depends_on: [{task_key: seed_config}]
           notebook_task:
             notebook_path: ../jobs/ingest_reference.py
             base_parameters: {catalog: "${var.catalog}"}
         - task_key: ingest_worldbank
+          depends_on: [{task_key: seed_config}]
           notebook_task:
             notebook_path: ../jobs/ingest_worldbank.py
             base_parameters: {catalog: "${var.catalog}"}
         - task_key: ingest_holidays
+          depends_on: [{task_key: seed_config}]
           notebook_task:
             notebook_path: ../jobs/ingest_holidays.py
             base_parameters: {catalog: "${var.catalog}"}
         - task_key: ingest_visa
+          depends_on: [{task_key: seed_config}]
           notebook_task:
             notebook_path: ../jobs/ingest_visa.py
             base_parameters: {catalog: "${var.catalog}"}
         - task_key: ingest_advisories
+          depends_on: [{task_key: seed_config}]
           notebook_task:
             notebook_path: ../jobs/ingest_advisories.py
             base_parameters: {catalog: "${var.catalog}"}
+        # Build the destination list from this run's reference data, so climate and photos cover new destinations.
+        - task_key: stage_destinations
+          depends_on: [{task_key: ingest_reference}]
+          environment_key: dbt
+          dbt_task:
+            project_directory: ../transform
+            catalog: ${var.catalog}
+            schema: silver
+            warehouse_id: ${var.warehouse_id}
+            commands:
+              - "dbt build --select +silver_destinations --exclude tag:after_ml"
         - task_key: ingest_images
+          depends_on: [{task_key: stage_destinations}]
           notebook_task:
             notebook_path: ../jobs/ingest_images.py
             base_parameters: {catalog: "${var.catalog}"}
         - task_key: ingest_climate
+          depends_on: [{task_key: stage_destinations}]
           notebook_task:
             notebook_path: ../jobs/ingest_climate.py
             base_parameters: {catalog: "${var.catalog}"}
         - task_key: ingest_fx
+          depends_on: [{task_key: seed_config}]
           notebook_task:
             notebook_path: ../jobs/ingest_fx.py
             base_parameters: {catalog: "${var.catalog}"}
@@ -63,7 +92,8 @@ resources:
             warehouse_id: ${var.warehouse_id}
             commands:
               - "dbt build --exclude tag:after_ml"
-              - "dbt source freshness"
+              # Overture and Foursquare load monthly; the weekly run checks only the sources it refreshes.
+              - "dbt source freshness --exclude source:bronze.overture_places source:bronze.foursquare_places"
         - task_key: train_place_matcher
           depends_on: [{task_key: dbt_build}]
           notebook_task:
