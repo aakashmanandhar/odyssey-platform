@@ -92,7 +92,8 @@ resources:
             warehouse_id: ${var.warehouse_id}
             commands:
               - "dbt build --exclude tag:after_ml"
-              - "dbt source freshness"
+              # Overture and Foursquare load monthly; the weekly run checks only the sources it refreshes.
+              - "dbt source freshness --exclude source:bronze.overture_places source:bronze.foursquare_places"
         - task_key: train_place_matcher
           depends_on: [{task_key: dbt_build}]
           notebook_task:
