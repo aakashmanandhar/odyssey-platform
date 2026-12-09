@@ -44,18 +44,22 @@ SECTIONS = {"city": r"(?:Cities|Towns)[^=\n]*", "other_destination": r"Other des
 FIRST_LINK = re.compile(r"^[*#].*?\[\[([^\]|#]+)", re.M)  # first [[link]] on each bullet line
 
 
-def http_get(url, accept="application/json", attempts=3):
-    """GET with retries and backoff. Returns (status, body) or (None, None)."""
+def http_get(url, accept="application/json", attempts=5):
+    """GET with retries and backoff (honours Retry-After on 429/503). Returns (status, body) or (None, None)."""
     for attempt in range(1, attempts + 1):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
-            with urllib.request.urlopen(req, timeout=60) as resp:
+            with urllib.request.urlopen(req, timeout=90) as resp:
                 return resp.status, resp.read().decode("utf-8")
         except Exception as e:
             print(f"    attempt {attempt} failed: {type(e).__name__}: {str(e)[:120]}")
             if attempt == attempts:
                 return None, None
-            time.sleep(5 * attempt)
+            wait = 10 * attempt
+            retry_after = getattr(e, "headers", None) and e.headers.get("Retry-After")
+            if retry_after and str(retry_after).isdigit():
+                wait = max(wait, min(int(retry_after), 120))
+            time.sleep(wait)
 
 
 def sparql(query):
@@ -116,7 +120,7 @@ for c in countries:
     keep("wikidata_raw", "wikidata", "destination_details", c, status, body, n_details, t)
 
     print(f"{c.country_name:<12} destinations found {len(titles):>3} | resolved to Wikidata {len(qids):>3} | detail rows {n_details:>3}")
-    time.sleep(1)
+    time.sleep(2)  # stay polite to the Wikidata query service
 
 schema = ("query_name STRING, country_iso3 STRING, country_qid STRING, response_json STRING, http_status INT, "
           "_source STRING, _ingested_at TIMESTAMP, _batch_id STRING, _payload_hash STRING")
@@ -128,5 +132,18 @@ if logs:
                                 "path STRING, duration_ms BIGINT").write.mode("append").saveAsTable(f"{catalog}.ops.extract_log")
 
 print(f"BATCH {batch_id}: {sum(len(r) for r in raw.values())} responses stored, {len(failures)} failed")
-if failures:
-    raise Exception(f"Reference ingestion failed for: {failures}")
+
+# A transient API failure for a country that already has an earlier response is only a warning:
+# silver reads the latest response per (query, country), so it falls back to the previous one.
+# Fail the task only when a failure leaves a country with no data at all.
+TABLE_FOR = {"country_facts": "wikidata_raw", "destination_details": "wikidata_raw",
+             "country_page": "wikivoyage_raw", "destination_pageprops": "wikivoyage_raw"}
+uncovered = []
+for f in failures:
+    iso3, query = f.split("/")
+    prior = spark.sql(
+        f"select 1 from {catalog}.bronze.{TABLE_FOR[query]} where country_iso3 = '{iso3}' and query_name = '{query}' limit 1"
+    ).count() if spark.catalog.tableExists(f"{catalog}.bronze.{TABLE_FOR[query]}") else 0
+    (print(f"WARNING: {f} failed this run; using the previous response") if prior else uncovered.append(f))
+if uncovered:
+    raise Exception(f"Reference ingestion failed with no earlier data for: {uncovered}")
