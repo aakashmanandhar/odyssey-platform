@@ -12,6 +12,7 @@ export const useSearch = () => useContext(SearchCtx);
 const NAV: { to: string; label: string; icon: IconName }[] = [
   { to: "/", label: "Home", icon: "home" },
   { to: "/explore", label: "Explore", icon: "compass" },
+  { to: "/plan", label: "Trip planner", icon: "sparkles" },
   { to: "/countries", label: "Countries", icon: "globe" },
   { to: "/compare", label: "Compare", icon: "columns" },
   { to: "/about", label: "How it's built", icon: "info" },

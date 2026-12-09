@@ -1,0 +1,43 @@
+name: Monitor
+
+# Every morning, check that the live site is serving a recent snapshot.
+# A failure here means the daily Databricks run did not export, or the server stopped syncing.
+on:
+  schedule:
+    - cron: "20 8 * * *"
+  workflow_dispatch:
+
+jobs:
+  site-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the live site has fresh data
+        run: |
+          python3 - <<'PY'
+          import json
+          import sys
+          import urllib.request
+          from datetime import UTC, datetime, timedelta
+
+          URL = "https://aakashmanandhar.tech/odyssey/data/index.json"
+          request = urllib.request.Request(URL, headers={"User-Agent": "odyssey-monitor/1.0"})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              body = response.read().decode()
+
+          # A proxy can answer an error with a web page marked as a success.
+          try:
+              index = json.loads(body)
+          except ValueError:
+              sys.exit(f"The site did not answer with JSON: {body[:120]!r}")
+
+          generated = datetime.fromisoformat(index["generated_at"])
+          if generated.tzinfo is None:
+              generated = generated.replace(tzinfo=UTC)
+          age = datetime.now(UTC) - generated
+          destinations = len(index.get("destinations", []))
+          print(f"snapshot {index.get('run_id')} generated {age} ago, {destinations} destinations, {len(index.get('countries', []))} countries")
+          if destinations == 0:
+              sys.exit("The snapshot lists no destinations.")
+          if age > timedelta(hours=30):
+              sys.exit(f"The newest snapshot is {age} old. The daily run may have failed or the server stopped syncing.")
+          PY

@@ -192,7 +192,7 @@ export default function Country() {
     c.country.area_km2 ? { k: "Area", v: `${compact.format(c.country.area_km2)} km²`, s: "Land and water", icon: "ruler" as const } : null,
     c.country.official_languages?.length ? { k: "Language", v: c.country.official_languages.slice(0, 2).join(", "), s: "Official", icon: "languages" as const } : null,
     cur === "EUR" ? { k: "Money", v: "Euro (€)", s: "No exchange needed from the eurozone", icon: "coins" as const }
-      : rate && cur ? { k: "Money", v: `1 € = ${rate.toLocaleString("en-GB", { maximumFractionDigits: rate < 10 ? 3 : 2 })} ${cur}`, s: c.money?.current?.is_daily ? "ECB daily rate" : "Annual average rate", icon: "coins" as const } : null,
+      : rate && cur ? { k: "Money", v: `1 € = ${rate.toLocaleString("en-GB", { maximumFractionDigits: rate < 10 ? 3 : 2 })} ${cur}`, s: cur === "LBP" ? "Official rate; unstable since 2019" : c.money?.current?.is_daily ? "ECB daily rate" : "Annual average rate", icon: "coins" as const } : null,
     priceRatio ? { k: "Price level", v: `${Math.round(priceRatio * 100)}% of US`, s: `World Bank, ${p?.price_level_year ?? ""}`, icon: "tag" as const, meter: Math.min(1, priceRatio / 1.5) } : null,
   ].filter((f): f is NonNullable<typeof f> => f !== null);
   const tabs = [
