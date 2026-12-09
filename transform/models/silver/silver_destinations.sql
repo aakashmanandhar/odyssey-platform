@@ -69,6 +69,8 @@ select
     case when d.types is null or d.types = '' then array() else split(d.types, ';') end as wikidata_types
 from with_qid w
 left join best_detail d on d.country_iso3 = w.country_iso3 and d.qid = w.qid
-where d.types is null or not array_contains(split(d.types, ';'), 'Wikimedia list article')
+-- A destination needs a name and coordinates: without them it can have no climate, places or map position.
+where d.name is not null and d.lat is not null and d.lon is not null
+  and (d.types is null or not array_contains(split(d.types, ';'), 'Wikimedia list article'))
 qualify row_number() over (partition by w.country_iso3, w.qid
                            order by case w.kind when 'city' then 0 else 1 end, w.position_in_section) = 1
