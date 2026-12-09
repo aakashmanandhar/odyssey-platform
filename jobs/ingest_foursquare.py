@@ -3,7 +3,7 @@
 # Excludes the native Parquet GEOMETRY column `geom` (location is kept in latitude/longitude/bbox) so Spark can read it.
 
 # COMMAND ----------
-# MAGIC %pip install duckdb --quiet
+# MAGIC %pip install "duckdb==1.3.2" --quiet
 
 # COMMAND ----------
 dbutils.library.restartPython()
@@ -63,7 +63,7 @@ for d in dests:
             WHERE bbox.xmin >= {xmin} AND bbox.xmax <= {xmax} AND bbox.ymin >= {ymin} AND bbox.ymax <= {ymax}
         ) TO '{local}' (FORMAT PARQUET)
     """)
-    rows = con.sql(f"SELECT count(*) FROM read_parquet('{local}')").fetchone()[0]
+    rows = con.execute(f"SELECT count(*) FROM read_parquet('{local}')").fetchone()[0]
     os.makedirs(target_dir, exist_ok=True)
     shutil.copy(local, f"{target_dir}/places.parquet")
     os.remove(local)
