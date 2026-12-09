@@ -11,3 +11,14 @@ TZ,TZA,Q924,Tanzania,East Africa,treks;parks
 PE,PER,Q419,Peru,South America,treks;altitude;heritage
 MX,MEX,Q96,Mexico,North America,food;multilingual
 NZ,NZL,Q664,New Zealand,Oceania,treks;nature
+FR,FRA,Q142,France,Western Europe,food;heritage;cities
+ES,ESP,Q29,Spain,Southern Europe,food;beaches;cities
+PT,PRT,Q45,Portugal,Southern Europe,coast;cities;budget
+GR,GRC,Q41,Greece,Southern Europe,islands;heritage;seasonality
+TR,TUR,Q43,Turkey,Western Asia,heritage;food;budget
+EG,EGY,Q79,Egypt,North Africa,heritage;heat;seasonality
+LB,LBN,Q822,Lebanon,Western Asia,heritage;food;advisories
+ID,IDN,Q252,Indonesia,Southeast Asia,islands;nature;seasonality
+VN,VNM,Q881,Vietnam,Southeast Asia,food;budget;seasonality
+US,USA,Q30,United States,North America,parks;cities;road_trips
+AU,AUS,Q408,Australia,Oceania,nature;coast;seasonality

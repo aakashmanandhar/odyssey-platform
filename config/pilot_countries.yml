@@ -12,3 +12,14 @@ countries:
   - {iso2: PE, iso3: PER, wikidata: Q419,  name: Peru,        region: South America,   focus: [treks, altitude, heritage]}
   - {iso2: MX, iso3: MEX, wikidata: Q96,   name: Mexico,      region: North America,   focus: [food, multilingual]}
   - {iso2: NZ, iso3: NZL, wikidata: Q664,  name: New Zealand, region: Oceania,         focus: [treks, nature]}
+  - {iso2: FR, iso3: FRA, wikidata: Q142,  name: France,        region: Western Europe,  focus: [food, heritage, cities]}
+  - {iso2: ES, iso3: ESP, wikidata: Q29,   name: Spain,         region: Southern Europe, focus: [food, beaches, cities]}
+  - {iso2: PT, iso3: PRT, wikidata: Q45,   name: Portugal,      region: Southern Europe, focus: [coast, cities, budget]}
+  - {iso2: GR, iso3: GRC, wikidata: Q41,   name: Greece,        region: Southern Europe, focus: [islands, heritage, seasonality]}
+  - {iso2: TR, iso3: TUR, wikidata: Q43,   name: Turkey,        region: Western Asia,    focus: [heritage, food, budget]}
+  - {iso2: EG, iso3: EGY, wikidata: Q79,   name: Egypt,         region: North Africa,    focus: [heritage, heat, seasonality]}
+  - {iso2: LB, iso3: LBN, wikidata: Q822,  name: Lebanon,       region: Western Asia,    focus: [heritage, food, advisories]}
+  - {iso2: ID, iso3: IDN, wikidata: Q252,  name: Indonesia,     region: Southeast Asia,  focus: [islands, nature, seasonality]}
+  - {iso2: VN, iso3: VNM, wikidata: Q881,  name: Vietnam,       region: Southeast Asia,  focus: [food, budget, seasonality]}
+  - {iso2: US, iso3: USA, wikidata: Q30,   name: United States, region: North America,   focus: [parks, cities, road_trips]}
+  - {iso2: AU, iso3: AUS, wikidata: Q408,  name: Australia,     region: Oceania,         focus: [nature, coast, seasonality]}
