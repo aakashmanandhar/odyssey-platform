@@ -37,6 +37,7 @@ base = f"/Volumes/{catalog}/bronze/landing/foursquare_places/release={release}"
 con = duckdb.connect()
 con.sql("INSTALL httpfs; LOAD httpfs;")
 con.sql("SET enable_object_cache = true;")          # cache Parquet footers across the per-destination queries
+con.sql("SET enable_http_metadata_cache = true;")   # cache per-file HEAD responses, so each destination sends far fewer requests
 con.sql(f"CREATE SECRET hf (TYPE huggingface, TOKEN '{dbutils.secrets.get('odyssey', 'hf_token')}')")
 
 dests = spark.table(f"{catalog}.gold.dim_destination") \
@@ -45,7 +46,7 @@ if countries:
     dests = [d for d in dests if d.country_key in countries]
 print(f"Foursquare release {release}; {len(dests)} destinations")
 
-logs, skipped, total_rows = [], 0, 0
+logs, skipped, total_rows, failures = [], 0, 0, []
 for d in dests:
     target_dir = f"{base}/country={d.country_key}/destination={d.destination_key}"
     if os.path.exists(f"{target_dir}/places.parquet"):
@@ -57,12 +58,29 @@ for d in dests:
 
     start = time.time()
     local = f"/tmp/fsq_{d.destination_key}.parquet"
-    con.sql(f"""
+    query = f"""
         COPY (
             SELECT * EXCLUDE (geom) FROM read_parquet('{src}')
             WHERE bbox.xmin >= {xmin} AND bbox.xmax <= {xmax} AND bbox.ymin >= {ymin} AND bbox.ymax <= {ymax}
         ) TO '{local}' (FORMAT PARQUET)
-    """)
+    """
+    ok = False
+    for attempt in range(1, 6):
+        try:
+            con.sql(query)
+            ok = True
+            break
+        except Exception as e:
+            if "429" in str(e) and attempt < 5:
+                wait = 120 * attempt                    # Hugging Face rate limits reset over a few minutes
+                print(f"    rate limited (attempt {attempt}); waiting {wait}s")
+                time.sleep(wait)
+                continue
+            print(f"    FAILED {d.country_key}/{d.destination_key}: {type(e).__name__}: {str(e)[:150]}")
+            break
+    if not ok:
+        failures.append(f"{d.country_key}/{d.destination_key}")
+        continue
     rows = con.execute(f"SELECT count(*) FROM read_parquet('{local}')").fetchone()[0]
     os.makedirs(target_dir, exist_ok=True)
     shutil.copy(local, f"{target_dir}/places.parquet")
@@ -76,4 +94,8 @@ if logs:
     spark.createDataFrame(logs, "run_at TIMESTAMP, source_id STRING, source_release STRING, area STRING, "
                                 "row_count BIGINT, path STRING, duration_ms BIGINT") \
          .write.mode("append").saveAsTable(f"{catalog}.ops.extract_log")
-print(f"DONE release {release}: {len(logs)} extracted ({total_rows:,} places), {skipped} skipped")
+print(f"DONE release {release}: {len(logs)} extracted ({total_rows:,} places), {skipped} skipped, {len(failures)} failed")
+# Silver reads only the newest release, so a partial release must not reach bronze_places.
+# Saved destinations are skipped on the next attempt, so a retry continues where this one stopped.
+if failures:
+    raise Exception(f"{len(failures)} destinations not extracted yet (re-run to resume): {failures[:20]}")

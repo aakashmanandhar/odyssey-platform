@@ -18,6 +18,9 @@ resources:
             base_parameters:
               catalog: ${var.catalog}
         - task_key: ingest_foursquare
+          # Resumable: a retry skips destinations already saved and continues after a rate limit.
+          max_retries: 3
+          min_retry_interval_millis: 900000
           notebook_task:
             notebook_path: ../jobs/ingest_foursquare.py
             base_parameters:
