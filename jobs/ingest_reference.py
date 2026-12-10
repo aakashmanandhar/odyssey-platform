@@ -23,7 +23,11 @@ SELECT ?capitalLabel ?population ?area ?currencyCode ?languageLabel ?coord WHERE
   OPTIONAL { wd:{qid} wdt:P1082 ?population }
   OPTIONAL { wd:{qid} wdt:P2046 ?area }
   OPTIONAL { wd:{qid} wdt:P38 ?currency . ?currency wdt:P498 ?currencyCode }
-  OPTIONAL { wd:{qid} wdt:P37 ?language . ?language rdfs:label ?languageLabel . FILTER(lang(?languageLabel) = "en") }
+  OPTIONAL { wd:{qid} p:P37 ?langSt . ?langSt ps:P37 ?language .
+             # nationwide, current languages only: skip ones that apply to a territory (P518) or ended (P582)
+             FILTER NOT EXISTS { ?langSt pq:P518 ?part } FILTER NOT EXISTS { ?langSt pq:P582 ?ended }
+             FILTER NOT EXISTS { ?langSt wikibase:rank wikibase:DeprecatedRank }
+             ?language rdfs:label ?languageLabel . FILTER(lang(?languageLabel) = "en") }
   OPTIONAL { wd:{qid} wdt:P625 ?coord }
 }"""
 

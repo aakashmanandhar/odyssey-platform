@@ -90,6 +90,9 @@ eligible as (
       and wiki_type not in ('railwaystation', 'edu', 'airport', 'event')
       and not lower(title) rlike '\\b(incident|battle|massacre|earthquake|prefecture|province|district|university|college|school|station|airport|kingdom|empire|dynasty|republic|court|exchange|ministry|embassy|bank|hospital|parliament|stadium|heart centre|medical|clinic|history of|list of)\\b'
       and not lower(title) rlike '\\b(disaster|tragedy|attacks?|bombings?|shootings?|siege|riots?|protests?|uprising|revolution|eruptions?|floods?|crash|derailment|pandemic|fire of|festival|carnival|film festival|olympics|world cup|grand prix|circuit|autodromo|autódromo|racecourse|racetrack|speedway|estadio|stade|stadio|stadion|deportes|deportivo|election|treaty|summit|federation|confederation|association|committee)\\b'
+      -- sports arenas ("Agganis Arena", "Arena Zonkeys"), but keep Roman arenas such as Verona's
+      and not (lower(title) rlike '(^arena\\b|\\barena$|\\bdome city\\b|\\boil field\\b)'
+               and not lower(title) rlike '(verona|pula|nîmes|nimes|arles|amphithea)')
       -- 3) place-type rules
       and (
             (odyssey_place_id is not null and (odyssey_category in ('see', 'do') or wiki_type = 'landmark'))

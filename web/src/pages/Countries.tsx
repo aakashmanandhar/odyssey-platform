@@ -38,7 +38,7 @@ export default function Countries() {
                   <span className="reg">{c.region}</span>
                   <b>{c.name}</b>
                   <div className="cb-row"><StatusBadge tone={b.tone} label={b.text} onPhoto /></div>
-                  <span className="meta">{c.destinations ?? 0} destinations · {c.currency === "EUR" ? "Euro" : `1 € = ${(c.rate_per_eur ?? 0).toLocaleString("en-GB", { maximumFractionDigits: 2 })} ${c.currency}`}</span>
+                  <span className="meta">{c.destinations ?? 0} destinations · {c.currency === "EUR" ? "Euro" : `1 € = ${(c.rate_per_eur ?? 0).toLocaleString("en-GB", { maximumFractionDigits: (c.rate_per_eur ?? 0) >= 100 ? 0 : 2 })} ${c.currency}`}</span>
                 </div>
               </Link>
             </motion.div>
