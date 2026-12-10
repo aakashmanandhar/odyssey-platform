@@ -103,7 +103,7 @@ function OverlayChart({ files, names }: { files: DestinationFile[]; names: strin
             {[lo, (lo + hi) / 2, hi].map((t) => (
               <g key={t}><line className="grid" x1={L} x2={W - R} y1={y(t)} y2={y(t)} /><text className="axis" x={L - 8} y={y(t) + 4} textAnchor="end">{Math.round(t)}</text></g>
             ))}
-            {MONTHS.map((m, i) => <text key={m} className={`axis${hover === i ? " on" : ""}`} x={x(i)} y={H - 6} textAnchor="middle">{m}</text>)}
+            {MONTHS.map((m, i) => <text key={m} className={`axis${hover === i ? " on" : ""}`} x={x(i)} y={H - 6} textAnchor="middle">{W < 520 ? m[0] : m}</text>)}
             {hover != null && <line className="xhair" x1={x(hover)} x2={x(hover)} y1={TOP} y2={TOP + P} />}
             {series.map((s, si) => {
               const d = s.map((v, i) => (v == null ? null : `${x(i)},${y(v)}`)).filter(Boolean).join(" L");
@@ -114,7 +114,7 @@ function OverlayChart({ files, names }: { files: DestinationFile[]; names: strin
                 </g>
               );
             })}
-            {MONTHS.map((m, i) => <rect key={m} x={x(i) - bw / 2} y={TOP} width={bw} height={P} fill="transparent" onMouseEnter={() => setHover(i)} />)}
+            {MONTHS.map((m, i) => <rect key={m} x={x(i) - bw / 2} y={TOP} width={bw} height={P} fill="transparent" onPointerEnter={() => setHover(i)} onPointerDown={() => setHover(i)} />)}
           </svg>
         )}
         {hover != null && (

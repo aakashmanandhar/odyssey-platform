@@ -42,7 +42,7 @@ function Hero({ index, trust }: { index: IndexFile; trust?: TrustFile }) {
       <motion.div className="hero-in" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.08 } } }}>
         <motion.p className="eyebrow" variants={rise}>Travel intelligence from open data</motion.p>
         <motion.h1 variants={rise}>Know where to go, and when.</motion.h1>
-        <motion.button variants={rise} className="hero-search" onClick={open}><Icon name="search" /><span className="label">Search a city, region or country</span><span className="go">Search <Icon name="arrow" size={16} /></span></motion.button>
+        <motion.button variants={rise} className="hero-search" onClick={open}><Icon name="search" /><span className="label"><span className="l-long">Search a city, region or country</span><span className="l-short">Search destinations</span></span><span className="go"><span className="go-t">Search</span><Icon name="arrow" size={16} /></span></motion.button>
         <motion.div className="hero-stats" variants={rise}>
           <span><b>{nf.format(index.destinations.length)}</b> destinations</span><span><b>{index.countries.length}</b> countries</span>
           {c?.highlights != null && <span><b>{nf.format(c.highlights)}</b> sights</span>}

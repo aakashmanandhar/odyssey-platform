@@ -238,9 +238,8 @@ export default function Country() {
               <div className="glance2">
                 <div className="facts2">{facts.map((f, i) => (
                   <motion.div key={f.k} className="fact2" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                    <span className="f-ic"><Icon name={f.icon} size={18} /></span>
                     <span className="f-wm" aria-hidden="true"><Icon name={f.icon} size={96} /></span>
-                    <span className="k">{f.k}</span><span className="v">{f.v}</span><span className="s">{f.s}</span>
+                    <span className="k"><Icon name={f.icon} size={14} />{f.k}</span><span className="v">{f.v}</span><span className="s">{f.s}</span>
                     {f.meter != null && <span className="meter" aria-hidden="true"><motion.i initial={{ width: 0 }} animate={{ width: `${f.meter * 100}%` }} transition={{ delay: 0.3, duration: 0.8 }} /><em style={{ left: `${(1 / 1.5) * 100}%` }} /></span>}
                   </motion.div>))}</div>
                 <div className="side2">
