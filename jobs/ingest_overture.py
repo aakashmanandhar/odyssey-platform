@@ -2,7 +2,7 @@
 # Odyssey bronze landing: Overture places per destination bounding box, release-aware and idempotent.
 
 # COMMAND ----------
-# MAGIC %pip install duckdb --quiet
+# MAGIC %pip install "duckdb==1.3.2" --quiet
 
 # COMMAND ----------
 dbutils.library.restartPython()
@@ -32,7 +32,7 @@ if countries:
 
 con = duckdb.connect()
 con.sql("INSTALL httpfs; LOAD httpfs; SET s3_region='us-west-2';")
-files = con.sql("SELECT file FROM glob('s3://overturemaps-us-west-2/release/*/theme=places/type=place/*')").fetchall()
+files = con.execute("SELECT file FROM glob('s3://overturemaps-us-west-2/release/*/theme=places/type=place/*')").fetchall()
 release = sorted({f[0].split("/release/")[1].split("/")[0] for f in files})[-1]
 src = f"s3://overturemaps-us-west-2/release/{release}/theme=places/type=place/*"
 base = f"/Volumes/{catalog}/bronze/landing/overture_places/release={release}"
@@ -57,7 +57,7 @@ for d in dests:
             WHERE bbox.xmin >= {xmin} AND bbox.xmax <= {xmax} AND bbox.ymin >= {ymin} AND bbox.ymax <= {ymax}
         ) TO '{local}' (FORMAT PARQUET)
     """)
-    rows = con.sql(f"SELECT count(*) FROM read_parquet('{local}')").fetchone()[0]
+    rows = con.execute(f"SELECT count(*) FROM read_parquet('{local}')").fetchone()[0]
     os.makedirs(target_dir, exist_ok=True)
     shutil.copy(local, f"{target_dir}/places.parquet")
     os.remove(local)
