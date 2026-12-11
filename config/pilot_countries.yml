@@ -23,3 +23,10 @@ countries:
   - {iso2: VN, iso3: VNM, wikidata: Q881,  name: Vietnam,       region: Southeast Asia,  focus: [food, budget, seasonality]}
   - {iso2: US, iso3: USA, wikidata: Q30,   name: United States, region: North America,   focus: [parks, cities, road_trips]}
   - {iso2: AU, iso3: AUS, wikidata: Q408,  name: Australia,     region: Oceania,         focus: [nature, coast, seasonality]}
+  - {iso2: GB, iso3: GBR, wikidata: Q145,  name: United Kingdom, region: Northern Europe, focus: [cities, heritage, rail]}
+  - {iso2: CA, iso3: CAN, wikidata: Q16,   name: Canada,        region: North America,   focus: [parks, nature, cities]}
+  - {iso2: IN, iso3: IND, wikidata: Q668,  name: India,         region: South Asia,      focus: [heritage, food, seasonality]}
+  - {iso2: KR, iso3: KOR, wikidata: Q884,  name: South Korea,   region: East Asia,       focus: [food, cities, rail]}
+  - {iso2: AE, iso3: ARE, wikidata: Q878,  name: United Arab Emirates, region: Western Asia, focus: [cities, heat, seasonality]}
+  - {iso2: BR, iso3: BRA, wikidata: Q155,  name: Brazil,        region: South America,   focus: [nature, beaches, cities]}
+  - {iso2: ZA, iso3: ZAF, wikidata: Q258,  name: South Africa,  region: Southern Africa, focus: [parks, wine, coast]}
