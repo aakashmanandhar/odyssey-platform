@@ -192,7 +192,7 @@ export default function Country() {
     c.country.area_km2 ? { k: "Area", v: `${compact.format(c.country.area_km2)} km²`, s: "Land and water", icon: "ruler" as const } : null,
     c.country.official_languages?.length ? { k: "Language", v: c.country.official_languages.slice(0, 2).join(", "), s: "Official", icon: "languages" as const } : null,
     cur === "EUR" ? { k: "Money", v: "Euro (€)", s: "No exchange needed from the eurozone", icon: "coins" as const }
-      : rate && cur ? { k: "Money", v: `1 € = ${rate.toLocaleString("en-GB", { maximumFractionDigits: rate < 10 ? 3 : 2 })} ${cur}`, s: cur === "LBP" ? "Official rate; unstable since 2019" : c.money?.current?.is_daily ? "ECB daily rate" : "Annual average rate", icon: "coins" as const } : null,
+      : rate && cur ? { k: "Money", v: `1 € = ${rate.toLocaleString("en-GB", { maximumFractionDigits: rate < 10 ? 3 : rate < 100 ? 2 : 0 })} ${cur}`, s: cur === "LBP" ? "Official rate; unstable since 2019" : c.money?.current?.is_daily ? "ECB daily rate" : "Annual average rate", icon: "coins" as const } : null,
     priceRatio ? { k: "Price level", v: `${Math.round(priceRatio * 100)}% of US`, s: `World Bank, ${p?.price_level_year ?? ""}`, icon: "tag" as const, meter: Math.min(1, priceRatio / 1.5) } : null,
   ].filter((f): f is NonNullable<typeof f> => f !== null);
   const tabs = [
@@ -204,7 +204,7 @@ export default function Country() {
   ];
   const active = tabs.some((t) => t.key === tab) ? tab : "glance";
   const change = hasMoney ? ((pts[pts.length - 1].v - pts[0].v) / pts[0].v) * 100 : 0;
-  const fmtR = (v: number) => v.toLocaleString("en-GB", { maximumFractionDigits: v < 10 ? 4 : 2 });
+  const fmtR = (v: number) => v.toLocaleString("en-GB", { maximumFractionDigits: v < 10 ? 4 : v < 1000 ? 2 : 0 });
 
   return (
     <div className="page-fit dpage cpage">
@@ -238,9 +238,8 @@ export default function Country() {
               <div className="glance2">
                 <div className="facts2">{facts.map((f, i) => (
                   <motion.div key={f.k} className="fact2" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                    <span className="f-ic"><Icon name={f.icon} size={18} /></span>
                     <span className="f-wm" aria-hidden="true"><Icon name={f.icon} size={96} /></span>
-                    <span className="k">{f.k}</span><span className="v">{f.v}</span><span className="s">{f.s}</span>
+                    <span className="k"><Icon name={f.icon} size={14} />{f.k}</span><span className="v">{f.v}</span><span className="s">{f.s}</span>
                     {f.meter != null && <span className="meter" aria-hidden="true"><motion.i initial={{ width: 0 }} animate={{ width: `${f.meter * 100}%` }} transition={{ delay: 0.3, duration: 0.8 }} /><em style={{ left: `${(1 / 1.5) * 100}%` }} /></span>}
                   </motion.div>))}</div>
                 <div className="side2">

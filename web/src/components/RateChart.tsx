@@ -24,7 +24,7 @@ export function RateChart({ series, currency }: { series: Record<string, unknown
   const y = (v: number) => TOP + P - ((v - y0) / (y1 - y0)) * P;
   const line = pts.map((p, i) => `${i ? "L" : "M"}${x(i)},${y(p.v)}`).join(" ");
   const area = `${line} L${x(pts.length - 1)},${TOP + P} L${x(0)},${TOP + P} Z`;
-  const fmt = (v: number) => v.toLocaleString("en-GB", { maximumFractionDigits: v < 10 ? 4 : 2 });
+  const fmt = (v: number) => v.toLocaleString("en-GB", { maximumFractionDigits: v < 10 ? 4 : v < 1000 ? 2 : 0 });
   const day = (s: string) => new Date(s).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
   const onMove = (e: React.MouseEvent<SVGRectElement>) => {
     const r = (e.currentTarget as SVGRectElement).getBoundingClientRect();
