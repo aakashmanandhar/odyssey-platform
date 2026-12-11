@@ -22,3 +22,10 @@ ID,IDN,Q252,Indonesia,Southeast Asia,islands;nature;seasonality
 VN,VNM,Q881,Vietnam,Southeast Asia,food;budget;seasonality
 US,USA,Q30,United States,North America,parks;cities;road_trips
 AU,AUS,Q408,Australia,Oceania,nature;coast;seasonality
+GB,GBR,Q145,United Kingdom,Northern Europe,cities;heritage;rail
+CA,CAN,Q16,Canada,North America,parks;nature;cities
+IN,IND,Q668,India,South Asia,heritage;food;seasonality
+KR,KOR,Q884,South Korea,East Asia,food;cities;rail
+AE,ARE,Q878,United Arab Emirates,Western Asia,cities;heat;seasonality
+BR,BRA,Q155,Brazil,South America,nature;beaches;cities
+ZA,ZAF,Q258,South Africa,Southern Africa,parks;wine;coast
