@@ -5,4 +5,11 @@ cd "$(dirname "$0")/.."
 git pull -q
 docker compose -p odyssey -f compose.web.yaml up -d --build
 docker image prune -f >/dev/null
-curl -fsS -o /dev/null -w "local check: HTTP %{http_code}\n" http://127.0.0.1:8022/odyssey/
+# nginx in the new container needs a moment after "Started": retry for up to 30 s
+for _ in $(seq 1 15); do
+  code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8022/odyssey/ || true)
+  [ "$code" = "200" ] && break
+  sleep 2
+done
+echo "local check: HTTP $code"
+[ "$code" = "200" ]

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { syncThemeColor } from "../lib/theme";
 import { Palette } from "lucide-react";
 
 // Live palette switcher: sets data-palette on <html>; remembered per device.
@@ -25,6 +26,7 @@ export function PalettePicker() {
   }, [open]);
   const pick = (k: string) => {
     if (k === "aurora") delete document.documentElement.dataset.palette; else document.documentElement.dataset.palette = k;
+    syncThemeColor();
     try { localStorage.setItem("odyssey-palette", k); } catch { /* not remembered */ }
     setCurrent(k);
   };
