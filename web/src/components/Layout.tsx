@@ -5,6 +5,9 @@ import { Icon, type IconName } from "./Icon";
 import { SearchPalette } from "./SearchPalette";
 import { OdysseyMark } from "./Logo";
 import { PalettePicker } from "./PalettePicker";
+import { useJSON } from "../lib/data";
+import { syncThemeColor } from "../lib/theme";
+import type { IndexFile } from "../lib/types";
 
 const SearchCtx = createContext<{ open: () => void }>({ open: () => {} });
 export const useSearch = () => useContext(SearchCtx);
@@ -18,11 +21,34 @@ const NAV: { to: string; label: string; icon: IconName }[] = [
   { to: "/about", label: "How it's built", icon: "info" },
 ];
 
+const SITE = "Odyssey: know where to go, and when";
+const PAGE: Record<string, string> = { "/explore": "Explore destinations", "/plan": "Trip planner", "/countries": "Countries", "/compare": "Compare destinations", "/about": "How it's built" };
+
+// Tab title per page, using names from the shared index once it has loaded.
+function useDocTitle(pathname: string, search: string) {
+  const { data: index } = useJSON<IndexFile>("index.json");
+  useEffect(() => {
+    const [, kind, key] = pathname.split("/");
+    let t: string | undefined = PAGE[pathname];
+    if (kind === "d" && key) {
+      const d = index?.destinations.find((x) => x.key === key);
+      const c = d && index?.countries.find((x) => x.key === d.country_key);
+      t = d ? `${d.name}${c ? `, ${c.name}` : ""}` : index ? "Destination not found" : undefined;
+    } else if (kind === "c" && key) t = index?.countries.find((x) => x.key === key)?.name ?? (index ? "Country not found" : undefined);
+    else if (pathname === "/compare") {
+      const names = (new URLSearchParams(search).get("d") ?? "").split(",").map((k) => index?.destinations.find((x) => x.key === k)?.name).filter(Boolean);
+      if (names.length > 1) t = names.join(" vs ");
+    } else if (pathname !== "/" && !t) t = "Page not found";
+    document.title = t ? `${t} · Odyssey` : SITE;
+  }, [pathname, search, index]);
+}
+
 function ThemeToggle() {
   const [dark, setDark] = useState(() => (document.documentElement.dataset.theme ?? "dark") === "dark");
   const toggle = () => {
     const next = dark ? "light" : "dark";
     document.documentElement.dataset.theme = next;
+    syncThemeColor();
     try { localStorage.setItem("odyssey-theme", next); } catch { /* private mode: not remembered */ }
     setDark(!dark);
   };
@@ -35,8 +61,10 @@ function ThemeToggle() {
 
 export function Layout({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const main = useRef<HTMLElement>(null);
+  useDocTitle(pathname, search);
+  useEffect(() => { syncThemeColor(); }, []);
   useEffect(() => { main.current?.scrollTo({ top: 0 }); window.scrollTo({ top: 0 }); setSearchOpen(false); }, [pathname]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -50,6 +78,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <SearchCtx.Provider value={{ open: () => setSearchOpen(true) }}>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); }}>Skip to content</a>
       <div className="aurora" aria-hidden="true"><i /><i /><i /></div>
       <div className="shell">
         <aside className="side">
@@ -70,7 +99,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <ThemeToggle />
           </div>
         </aside>
-        <main className="main" ref={main}>{children}</main>
+        <main className="main" id="main" tabIndex={-1} ref={main}>{children}</main>
       </div>
       <AnimatePresence>{searchOpen && <SearchPalette onClose={() => setSearchOpen(false)} />}</AnimatePresence>
     </SearchCtx.Provider>

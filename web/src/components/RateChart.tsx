@@ -43,7 +43,7 @@ export function RateChart({ series, currency }: { series: Record<string, unknown
             <motion.path className="rline" d={line} initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: 1.2 }} />
             {[0, Math.floor((pts.length - 1) / 2), pts.length - 1].map((i) => <text key={i} x={x(i)} y={H - 4} textAnchor={i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle"}>{day(pts[i].d)}</text>)}
             {h && <><line className="xhair" x1={x(hi_)} x2={x(hi_)} y1={TOP} y2={TOP + P} /><circle className="rdot" cx={x(hi_)} cy={y(h.v)} r={4.5} /></>}
-            <rect className="hit" x={L} y={0} width={Math.max(0, W - L - R)} height={TOP + P} onMouseMove={onMove} />
+            <rect className="hit" x={L} y={0} width={Math.max(0, W - L - R)} height={TOP + P} onPointerMove={onMove} onPointerDown={onMove} style={{ touchAction: "pan-y" }} />
           </svg>
         )}
         {h && <div className="cc-tip" style={{ left: Math.min(Math.max(x(hi_), 112), W - 112) }}><div className="cc-tip-h"><strong>{day(h.d)}</strong></div><dl><dt>1 €</dt><dd>{fmt(h.v)} {currency}</dd></dl></div>}

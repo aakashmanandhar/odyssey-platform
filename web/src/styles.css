@@ -321,7 +321,7 @@ html { scroll-behavior: smooth; }
 @media (max-width: 900px) { .entry-grid { grid-template-columns: 1fr; } }
 .ph3 { font-size: 20px; margin-bottom: 14px; }
 .adv-text { margin-top: 12px; color: var(--ink-2); }
-.source a { color: var(--accent); }
+.source a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .money { margin-top: 22px; }
 .small { font-size: 14px; margin-bottom: 10px; }
 .visa { display: grid; gap: 22px; }
@@ -362,8 +362,8 @@ html { scroll-behavior: smooth; }
 .planner { display: flex; flex-direction: column; gap: 14px; height: 100%; }
 .pl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .small0 { font-size: 12px; }
-.mstrip { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; padding: 4px; border-radius: 14px; background: var(--surface-2); }
-.mstrip button { position: relative; height: 34px; border: 0; background: none; border-radius: 10px; cursor: pointer; font: 600 13px var(--font-sans); color: var(--ink-2); }
+.mstrip { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; padding: 4px; border-radius: 14px; background: var(--surface-2); }
+.mstrip button { position: relative; min-width: 0; padding: 0; height: 34px; border: 0; background: none; border-radius: 10px; cursor: pointer; font: 600 13px var(--font-sans); color: var(--ink-2); }
 .mstrip button::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 99px; background: var(--c-neutral); }
 .mstrip button.c-best::after { background: var(--c-best); } .mstrip button.c-good::after { background: var(--c-good); }
 .mstrip button span { position: relative; z-index: 1; }
@@ -933,7 +933,7 @@ body { overflow-x: hidden; }
 .pl-sum b { font: 700 18px/1.1 var(--font-display); color: var(--ink); }
 .pl-list { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .pl-list ol { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; list-style: none; margin: 0; padding: 2px; display: flex; flex-direction: column; gap: 4px; }
-.pl-leg { display: flex; align-items: center; gap: 6px; margin: 0 0 4px 38px; font-size: 12px; color: var(--ink-3); }
+.pl-leg { display: flex; align-items: center; gap: 6px; margin: 0 0 4px 38px; font-size: 12px; color: var(--ink-2); }
 .pl-stop-card { display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 10px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); color: var(--ink); transition: border-color .2s, transform .2s; }
 .pl-stop-card:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); transform: translateY(-2px); }
 .pl-stop-card > svg { margin-left: auto; color: var(--ink-3); flex: none; }
@@ -1061,3 +1061,19 @@ body { overflow-x: hidden; }
 .quick::-webkit-scrollbar { display: none; }
 .cbento b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cbento-in { top: 14px; align-content: end; }
+/* very tall screens: keep sight cards card-shaped instead of stretching */
+.hl-card { max-height: 560px; }
+/* short laptop screens (e.g. 1280x720, 1366x768): smaller hero titles leave room for the content below */
+@media (min-width: 900px) and (max-height: 820px) {
+  .dest-hero.compact h1 { font-size: clamp(32px, 3.6vw, 50px); }
+  .home .hero h1 { font-size: clamp(34px, 4vw, 60px); }
+}
+/* long names never take more than three lines */
+.dest-hero h1 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; }
+
+/* keyboard users: jump past the side navigation */
+.skip { position: fixed; top: 10px; left: 10px; z-index: 100; padding: 10px 16px; border-radius: 12px; background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: var(--shadow-2); transform: translateY(-160%); transition: transform .2s; }
+.skip:focus { transform: none; }
+.main:focus { outline: none; }
+.soon-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+@media (max-width: 900px), (max-height: 640px) { .soon-fit { min-height: calc(100dvh - 120px); } }

@@ -15,7 +15,10 @@ select
     d.destination_key,
     d.country_key,
     i.role,
-    row_number() over (partition by d.destination_key order by case i.role when 'main' then 0 else 1 end) = 1 as is_hero,
+    -- the main photo leads unless it is a satellite shot or map (e.g. Sado and Yaeyama from the ISS), then the banner does
+    row_number() over (partition by d.destination_key
+                       order by lower(i.file_name) rlike '(^iss\\d|_iss\\d|astronaut|satellite|landsat|sentinel-?2|locator|location map|relief map|_map\\b|\\bmap\\.)',
+                                case i.role when 'main' then 0 else 1 end) = 1 as is_hero,
     i.thumb_url, i.thumb_width, i.thumb_height, i.original_url, i.aspect_ratio,
     i.author, i.license_short, i.license_url, i.attribution_required,
     i.credit_text, i.commons_page_url, i.file_name
